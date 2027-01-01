@@ -1,0 +1,78 @@
+/* Every colour is a variable, so a new theme only has to change this block. */
+:root {
+  --page: #f4f5f2;
+  --card: #ffffff;
+  --text: #1c211e;
+  --muted: #5d6660;
+  --line: #d9ddd6;
+  --accent: #1f5f4a;
+  --accent-text: #ffffff;
+  --buy: #1d6fb8;
+  --sell: #b4530a;
+  --danger: #b3261e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+header { margin-bottom: 16px; }
+h1 { margin: 0; font-size: 1.7rem; }
+header p { margin: 0; color: var(--muted); }
+h2 { margin: 0 0 10px; font-size: 1.05rem; }
+h3 { margin: 16px 0 4px; font-size: 0.95rem; }
+footer { margin-top: 24px; color: var(--muted); font-size: 0.85rem; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.start { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.board { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+.column { display: grid; gap: 16px; min-width: 0; }
+@media (max-width: 800px) { .board { grid-template-columns: minmax(0, 1fr); } }
+
+.muted { color: var(--muted); font-weight: 400; font-size: 0.88rem; }
+.error { background: var(--card); border: 1px solid var(--danger); color: var(--danger); border-radius: 8px; padding: 10px 14px; }
+
+button, input, select { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; background: var(--card); color: var(--text); }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.buy { color: var(--buy); border-color: var(--buy); }
+.sell { color: var(--sell); border-color: var(--sell); }
+label { display: block; font-size: 0.88rem; color: var(--muted); }
+form label { margin-bottom: 12px; }
+form input, form select { display: block; width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 12px; }
+.row input { display: block; width: 110px; }
+summary { cursor: pointer; margin-bottom: 8px; }
+dl { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+dt { font-size: 0.85rem; color: var(--muted); }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+svg { display: block; width: 100%; height: auto; }
+svg text { font-size: 11px; fill: var(--muted); }
+svg .grid { stroke: var(--line); }
+svg .price { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg .check { stroke: var(--muted); stroke-dasharray: 3 4; opacity: 0.6; }
+svg line.accused { stroke: var(--danger); opacity: 1; }
+svg text.accused { fill: var(--danger); }
+
+.meter { position: relative; height: 14px; border-radius: 7px; background: var(--line); margin-bottom: 6px; }
+.meter .fill { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
+.meter .high { background: var(--danger); }
+.meter i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+td, th { padding: 3px 8px 3px 0; overflow-wrap: anywhere; }
+.book .bar { width: 50%; }
+.book .bar span { display: block; height: 10px; border-radius: 2px; background: var(--buy); }
+.book .ask .bar span { background: var(--sell); }
+.book .gap td { color: var(--muted); font-size: 0.82rem; border-block: 1px solid var(--line); padding: 4px 0; }
+.orders, .trades { margin: 0; padding-left: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.orders li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+.trades .mine { font-weight: 600; }
+.verdict { margin-bottom: 16px; }
+.verdict.caught { border-color: var(--danger); }
+.score { font-size: 1.5rem; margin: 0; font-variant-numeric: tabular-nums; }
+.cardtext { white-space: pre-line; overflow-wrap: anywhere; }

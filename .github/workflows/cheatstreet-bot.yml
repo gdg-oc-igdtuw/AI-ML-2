@@ -1,0 +1,59 @@
+# Issue and points bot for CheatStreet. It only handles issues with the CheatStreet label and
+# PRs for the CheatStreet folder, and doesn't even start for comments on other issues.
+#
+# It does not use pull_request_target: GitHub blocks that event by default in public
+# repositories since December 2026. New PRs are noticed after their CI run
+# (workflow_run), when a PR is merged (push), or by the half-hourly sweep.
+# It only ever checks out the default branch, never code from a pull request.
+name: CheatStreet bot
+
+on:
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+    paths: ["CheatStreet/**"]
+  workflow_run:
+    workflows: ["CheatStreet CI"]
+    types: [completed]
+  schedule:
+    - cron: "11,41 * * * *"
+    # Twice a day, 23:53 and 11:53 in India: reminders and the Assignments sheet.
+    - cron: "23 18 * * *"
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    # One run at a time, so two people can't be given the same issue. If a waiting run is
+    # replaced by a newer one, nothing is lost: every run handles all unanswered comments.
+    # This is set on the job, so that runs skipped by the "if" below replace nothing.
+    concurrency:
+      group: cheatstreet-bot
+      cancel-in-progress: false
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (!github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'CheatStreet') && (contains(github.event.comment.body, '/assign') ||
+      contains(github.event.comment.body, '/take') || contains(github.event.comment.body, '/unassign')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # commit the score files
+      issues: write # assign, comment, label
+      pull-requests: write # comment on and label PRs
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet -r .github/cheatstreet-bot/requirements.txt
+      - name: Sweep
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DAILY: ${{ (startsWith(github.event.schedule, '23 ') || github.event_name == 'workflow_dispatch') && '--daily' || '' }}
+        run: python .github/cheatstreet-bot/bot.py sweep $DAILY

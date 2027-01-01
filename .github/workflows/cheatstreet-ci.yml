@@ -1,0 +1,104 @@
+# Runs only when CheatStreet changes. Don't make it a required check: it never
+# starts on other projects' PRs, and a required check that never starts blocks merging.
+name: CheatStreet CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    paths: ["CheatStreet/**", ".github/workflows/cheatstreet-ci.yml", ".github/cheatstreet-bot/**"]
+  push:
+    branches: [main]
+    paths: ["CheatStreet/**", ".github/workflows/cheatstreet-ci.yml", ".github/cheatstreet-bot/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cheatstreet-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: CheatStreet
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: CheatStreet/requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Install PyTorch (small CPU build)
+        if: matrix.python == '3.13'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+      - name: Train a tiny model and play against it
+        run: |
+          python run.py train --sims 24 --games 2
+          python run.py demo
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: CheatStreet/frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: CheatStreet/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  house-rules:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: The score files are written by the bot only
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$AUTHOR" = "hitakshijoshi20072911" ]; then exit 0; fi
+          if ! git diff --quiet HEAD^1 HEAD -- scores; then
+            echo "::error::Please undo your changes in CheatStreet/scores. The bot fills those files in."
+            exit 1
+          fi
+
+  bot-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .github/cheatstreet-bot
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q

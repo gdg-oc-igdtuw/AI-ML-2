@@ -1,0 +1,35 @@
+# Creates the CheatStreet issues from CheatStreet/docs/ISSUES.md. Run it from the Actions tab.
+# Safe to run twice: existing issues are skipped. It never edits or deletes an issue or a label.
+name: CheatStreet create issues
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Really create them? Leave off for a preview"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: cheatstreet-issues
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Create issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APPLY: ${{ inputs.apply && '--apply' || '' }}
+        run: python .github/cheatstreet-bot/bot.py seed CheatStreet $APPLY

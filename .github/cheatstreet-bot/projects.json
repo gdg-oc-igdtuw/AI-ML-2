@@ -1,0 +1,16 @@
+{
+  "max_open_issues": 2,
+  "count_issues_from": "repo",
+  "points": { "easy": 2, "medium": 5, "hard": 10 },
+  "remind_after_days": 5,
+  "release_after_days": 0,
+  "scores_branch": "main",
+  "projects": [
+    {
+      "label": "CheatStreet",
+      "folder": "CheatStreet",
+      "issues_file": "CheatStreet/docs/ISSUES.md",
+      "mentors": ["hitakshijoshi20072911"]
+    }
+  ]
+}

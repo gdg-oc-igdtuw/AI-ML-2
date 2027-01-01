@@ -1,0 +1,5 @@
+# GitHub asks these people to review PRs that change their folder, and nobody else.
+# Other mentors: add your own line below. Each person needs write access to this repository.
+/CheatStreet/ @hitakshijoshi20072911
+/.github/cheatstreet-bot/ @hitakshijoshi20072911
+/.github/workflows/cheatstreet-*.yml @hitakshijoshi20072911

@@ -1,0 +1,4 @@
+# Optional: only for the neural-network detector ("dense").
+# On Linux, install the small CPU build first, or pip downloads several GB:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2

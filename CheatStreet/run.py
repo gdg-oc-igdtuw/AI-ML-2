@@ -219,7 +219,17 @@ def balance(args) -> None:
 
 
 def evaluate(args) -> None:
-    detector, events = best_detector(), load_events(args.events)
+    try:
+        events = load_events(args.events)
+    except FileNotFoundError:
+        sys.exit(f"Could not find event log: {args.events}")
+    except ValueError as err:
+        sys.exit(str(err))
+    if not events:
+        sys.exit(f"{args.events} has no events to check.")
+    if events[-1].step < CHECK_EVERY:
+        sys.exit(f"{args.events} is too short to check (last step is {events[-1].step}, need at least {CHECK_EVERY}).")
+    detector = best_detector()
     print("step   trader   suspicion")
     for now in range(CHECK_EVERY, events[-1].step + 1, CHECK_EVERY):
         table = trader_features(events, now)

@@ -11,21 +11,25 @@ can never change the same game at once. Each takes only a few milliseconds.
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 import random
 import uuid
+from dataclasses import asdict, fields
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import DateTime, Integer, String, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from . import models
-from .exchange import BUY, MAX_ORDER_QTY, SELL, TICK_SIZE, OrderError
+from .exchange import BUY, MAX_ORDER_QTY, SELL, TICK_SIZE, Event, OrderError
 from .features import CHECK_EVERY, FEATURES
 from .investigator import write_report
 from .simulation import GAME_STEPS, Game
@@ -252,6 +256,23 @@ async def report(game_id: str, step: Annotated[int | None, Query(ge=1)] = None) 
         raise HTTPException(409, "The case file opens when the game is over.")
     now = min(step or game.market.ex.step, game.market.ex.step)
     return write_report(game.market.ex.events, game.PLAYER, now)
+
+
+@app.get("/api/games/{game_id}/events.csv")
+async def events_csv(game_id: str) -> Response:
+    """The full event log of a finished game as CSV, in `save_events` column order."""
+    game, _ = find(game_id)
+    if game.status == "playing":
+        raise HTTPException(409, "The event log opens when the game is over.")
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=[f.name for f in fields(Event)])
+    writer.writeheader()
+    writer.writerows(asdict(e) for e in game.market.ex.events)
+    return Response(
+        content=buffer.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="events-{game_id}.csv"'},
+    )
 
 
 @app.get("/api/leaderboard")

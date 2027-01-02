@@ -38,6 +38,11 @@ export function CaseFile({ game }) {
   return (
     <section className="card">
       <h2>Your case file</h2>
+      <p>
+        <a href={`/api/games/${game.id}/events.csv`} download={`events-${game.id}.csv`}>
+          Download event log (CSV)
+        </a>
+      </p>
       {error && <p className="error">{error}</p>}
       {report && (
         <>

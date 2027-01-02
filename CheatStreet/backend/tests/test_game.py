@@ -1,10 +1,16 @@
 """The game rules and the web API."""
 
+import csv
+import io
+from dataclasses import fields
+from types import SimpleNamespace
+
 import pytest
+import run
 from fastapi.testclient import TestClient
 
 from cheatstreet import api
-from cheatstreet.exchange import BUY, SELL, OrderError
+from cheatstreet.exchange import BUY, SELL, Event, OrderError, load_events
 from cheatstreet.features import CHECK_EVERY, to_dicts, trader_features
 from cheatstreet.simulation import GAME_STEPS, Game
 
@@ -149,3 +155,25 @@ def test_mistakes_get_a_clear_message(client):
     assert client.post(f"{url}/actions", json=huge).status_code == 422
     assert client.get("/api/games/nope").status_code == 404
     assert client.post("/api/games", json={"detector": "magic"}).status_code == 422
+
+
+def test_events_csv_download(client, tmp_path, capsys):
+    game = start(client)
+    url = f"/api/games/{game['id']}"
+    assert client.get(f"{url}/events.csv").status_code == 409
+    assert client.post(f"{url}/advance", json={"steps": CHECK_EVERY}).status_code == 200
+    assert client.post(f"{url}/walk-away").status_code == 200
+    reply = client.get(f"{url}/events.csv")
+    assert reply.status_code == 200
+    assert "text/csv" in reply.headers["content-type"]
+    assert "attachment" in reply.headers["content-disposition"]
+    reader = csv.reader(io.StringIO(reply.text, newline=""))
+    assert next(reader) == [f.name for f in fields(Event)]
+    csv_path = tmp_path / "events.csv"
+    csv_path.write_text(reply.text, encoding="utf-8")
+    loaded = load_events(csv_path)
+    assert loaded == api.games[game["id"]][0].market.ex.events
+    run.evaluate(SimpleNamespace(events=str(csv_path)))
+    out = capsys.readouterr().out
+    assert "step   trader   suspicion" in out
+    assert str(CHECK_EVERY) in out

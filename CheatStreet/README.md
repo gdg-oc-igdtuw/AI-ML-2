@@ -51,7 +51,7 @@ Then open **http://localhost:5173**, or the address that terminal 2 shows. The n
 
 | Command | What it does |
 |---|---|
-| `python run.py demo --cheat layerer` | Shows one cheat being hunted. Also: spoofer, pump_and_dump, wash_trader |
+| `python run.py demo --cheat layerer` | Shows one cheat being hunted. Also: spoofer, pump_and_dump, wash_trader. Add `--save my.csv` to save its event log |
 | `python run.py train` | Makes the dataset, trains every detector, rewrites [docs/RESULTS.md](docs/RESULTS.md) |
 | `python run.py balance` | Plays scripted honest and cheating players against each detector |
 | `python run.py evaluate --events data/sample_events.csv` | Scores an event log from a file, yours or ours |

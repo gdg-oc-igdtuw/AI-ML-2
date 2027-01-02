@@ -55,6 +55,9 @@ def demo(args) -> None:
         print(f"{now:4}   Rs {market.ex.mid() / 100:6.2f}  {top}  {scores[top]:5.2f}         {verdict}")
     if first_hit:
         print("\n" + write_report(market.ex.events, *first_hit)["text"])
+    if args.save:
+        save_events(market.ex.events, args.save)
+        print(f"\nSaved {len(market.ex.events)} events to {args.save}")
 
 
 def data(args) -> None:
@@ -249,6 +252,7 @@ def main() -> None:
             sub.add_argument("--sims", type=int, default=240)
         if job is demo:
             sub.add_argument("--cheat", default="spoofer", choices=models.CHEAT_KINDS)
+            sub.add_argument("--save", help="write the market's event log to this CSV file")
         if job in (train, balance):
             sub.add_argument("--games", type=int, default=30)
         if job is evaluate:

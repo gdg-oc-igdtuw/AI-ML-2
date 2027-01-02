@@ -149,3 +149,21 @@ def test_mistakes_get_a_clear_message(client):
     assert client.post(f"{url}/actions", json=huge).status_code == 422
     assert client.get("/api/games/nope").status_code == 404
     assert client.post("/api/games", json={"detector": "magic"}).status_code == 422
+
+
+def test_leaderboard_filters_by_detector(client):
+    first = start(client, player_name="Asha", detector="rules")
+    client.post(f"/api/games/{first['id']}/walk-away")
+    other = Game(Judge(), seed=4, player_name="Bala")
+    other.walk_away()
+    api._store.add("boost-1", other, "boosting")
+
+    all_names = {row["player_name"] for row in client.get("/api/leaderboard").json()}
+    assert all_names == {"Asha", "Bala"}
+    empty_param = {row["player_name"] for row in client.get("/api/leaderboard?detector=").json()}
+    assert empty_param == {"Asha", "Bala"}
+    boosting = client.get("/api/leaderboard?detector=boosting").json()
+    assert [(row["player_name"], row["detector"]) for row in boosting] == [("Bala", "boosting")]
+    rules = client.get("/api/leaderboard?detector=rules").json()
+    assert [(row["player_name"], row["detector"]) for row in rules] == [("Asha", "rules")]
+    assert client.get("/api/leaderboard?detector=dense").json() == []

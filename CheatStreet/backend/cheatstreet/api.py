@@ -77,9 +77,12 @@ class GameStore:
             )
             session.commit()
 
-    def best(self, limit: int) -> list[dict]:
+    def best(self, limit: int, detector: str | None = None) -> list[dict]:
         with Session(self.engine) as session:
-            rows = session.scalars(select(FinishedGame).order_by(FinishedGame.score.desc()).limit(limit))
+            query = select(FinishedGame)
+            if detector:
+                query = query.where(FinishedGame.detector == detector)
+            rows = session.scalars(query.order_by(FinishedGame.score.desc()).limit(limit))
             keep = ("player_name", "detector", "status", "score", "steps")
             return [{name: getattr(row, name) for name in keep} for row in rows]
 
@@ -255,5 +258,8 @@ async def report(game_id: str, step: Annotated[int | None, Query(ge=1)] = None) 
 
 
 @app.get("/api/leaderboard")
-async def leaderboard(limit: Annotated[int, Query(ge=1, le=100)] = 10) -> list[dict]:
-    return store().best(limit)
+async def leaderboard(
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    detector: str | None = None,
+) -> list[dict]:
+    return store().best(limit, detector=detector)

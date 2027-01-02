@@ -64,7 +64,7 @@ function StartScreen({ info, onStart }) {
           Start trading
         </button>
       </form>
-      <Leaderboard />
+      <Leaderboard detectors={info?.detectors} />
     </div>
   );
 }
@@ -161,7 +161,7 @@ function App() {
               <Suspicion game={game} />
               {playing && <MyOrders game={game} busy={busy} onCancel={(order_id) => run(() => api.act(id, { kind: "cancel", order_id }))} />}
               <OrderBook game={game} />
-              {!playing && <Leaderboard />}
+              {!playing && <Leaderboard detectors={info?.detectors} />}
             </div>
           </div>
         </>

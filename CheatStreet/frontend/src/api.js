@@ -24,7 +24,8 @@ async function call(path, body) {
 }
 
 export const getInfo = () => call("/info");
-export const getLeaderboard = () => call("/leaderboard");
+export const getLeaderboard = (detector) =>
+  call(detector ? `/leaderboard?detector=${encodeURIComponent(detector)}` : "/leaderboard");
 export const newGame = (player_name, detector) => call("/games", { player_name, detector });
 export const act = (id, action) => call(`/games/${id}/actions`, action);
 export const advance = (id, steps) => call(`/games/${id}/advance`, { steps });

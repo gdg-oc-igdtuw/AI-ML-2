@@ -74,14 +74,28 @@ export function CaseFile({ game }) {
   );
 }
 
-export function Leaderboard() {
+export function Leaderboard({ detectors = [] }) {
   const [rows, setRows] = useState([]);
+  const [detector, setDetector] = useState("");
   useEffect(() => {
-    getLeaderboard().then(setRows, () => setRows([]));
-  }, []);
+    getLeaderboard(detector).then(setRows, () => setRows([]));
+  }, [detector]);
   return (
     <section className="card">
       <h2>High scores</h2>
+      <div className="row">
+        <label>
+          Detector{" "}
+          <select value={detector} onChange={(e) => setDetector(e.target.value)}>
+            <option value="">All</option>
+            {detectors.map((one) => (
+              <option key={one.name} value={one.name}>
+                {one.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       {!rows.length && <p className="muted">No finished games yet.</p>}
       {rows.length > 0 && (
         <table>

@@ -26,15 +26,20 @@ from cheatstreet.investigator import write_report  # noqa: E402
 from cheatstreet.simulation import GAME_STEPS, Game, Market, build_dataset  # noqa: E402
 
 
-def best_detector() -> models.Detector:
-    name = models.choose(models.BEST_DETECTOR)
-    if name == "rules":
-        print("No trained model yet, so this uses the hand-written rules. Run: python run.py train\n")
-    return models.load(name)
+def best_detector(wanted: str | None = None) -> models.Detector:
+    if wanted is None:
+        name = models.choose(models.BEST_DETECTOR)
+        if name == "rules":
+            print("No trained model yet, so this uses the hand-written rules. Run: python run.py train\n")
+        return models.load(name)
+    try:
+        return models.load(wanted)
+    except (KeyError, FileNotFoundError) as err:
+        raise SystemExit(err.args[0]) from None
 
 
 def demo(args) -> None:
-    detector = best_detector()
+    detector = best_detector(args.detector)
     market = Market(args.seed, [args.cheat])
     print(f"A {args.cheat} is hiding among {len(market.kinds)} traders. Detector: {detector.name}\n")
     print("step   price     most suspicious      verdict")
@@ -219,7 +224,7 @@ def balance(args) -> None:
 
 
 def evaluate(args) -> None:
-    detector, events = best_detector(), load_events(args.events)
+    detector, events = best_detector(args.detector), load_events(args.events)
     print("step   trader   suspicion")
     for now in range(CHECK_EVERY, events[-1].step + 1, CHECK_EVERY):
         table = trader_features(events, now)
@@ -249,6 +254,8 @@ def main() -> None:
             sub.add_argument("--sims", type=int, default=240)
         if job is demo:
             sub.add_argument("--cheat", default="spoofer", choices=models.CHEAT_KINDS)
+        if job in (demo, evaluate):
+            sub.add_argument("--detector", help="detector to use (default: best trained, else rules)")
         if job in (train, balance):
             sub.add_argument("--games", type=int, default=30)
         if job is evaluate:

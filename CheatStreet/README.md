@@ -51,10 +51,10 @@ Then open **http://localhost:5173**, or the address that terminal 2 shows. The n
 
 | Command | What it does |
 |---|---|
-| `python run.py demo --cheat layerer` | Shows one cheat being hunted. Also: spoofer, pump_and_dump, wash_trader |
+| `python run.py demo --cheat layerer` | Shows one cheat being hunted. Also: spoofer, pump_and_dump, wash_trader. Add `--detector rules` to pick a detector |
 | `python run.py train` | Makes the dataset, trains every detector, rewrites [docs/RESULTS.md](docs/RESULTS.md) |
 | `python run.py balance` | Plays scripted honest and cheating players against each detector |
-| `python run.py evaluate --events data/sample_events.csv` | Scores an event log from a file, yours or ours |
+| `python run.py evaluate --events data/sample_events.csv` | Scores an event log from a file, yours or ours. Add `--detector rules` to pick a detector |
 | `python run.py data` | Saves the training rows as `data/features.csv`, and a sample event log |
 | `python run.py api` | Starts the backend. Interactive API docs: http://localhost:8000/docs |
 | `pytest` | Runs the tests, in about 10 seconds |

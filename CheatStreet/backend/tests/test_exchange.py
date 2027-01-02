@@ -60,6 +60,16 @@ def test_bad_orders_are_refused(side, price, qty):
     assert not ex.events
 
 
+def test_price_must_be_a_multiple_of_tick_size():
+    ex = Exchange()
+    with pytest.raises(OrderError, match="tick size"):
+        ex.place("A", BUY, 10005, 1)
+    assert not ex.events
+    order = ex.place("A", BUY, 10010, 1)
+    assert order.price == 10010
+    assert ex.best(BUY) == 10010
+
+
 def test_random_orders_never_break_the_book():
     """After 2000 random actions: no crossed book, and no shares made or lost."""
     rng, ex = random.Random(0), Exchange()

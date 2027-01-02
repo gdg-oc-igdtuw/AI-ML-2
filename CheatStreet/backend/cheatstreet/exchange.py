@@ -124,6 +124,8 @@ class Exchange:
             raise OrderError(f"Quantity must be between 1 and {MAX_ORDER_QTY}.")
         if price <= 0:
             raise OrderError("Price must be above zero.")
+        if price % TICK_SIZE != 0:
+            raise OrderError(f"Price must be a multiple of the tick size ({TICK_SIZE} paise).")
 
         order = Order(self._next_order_id, trader, side, int(price), int(qty), int(qty), self.step)
         self._next_order_id += 1

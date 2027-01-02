@@ -83,3 +83,42 @@ def test_events_survive_a_csv_round_trip(tmp_path):
     ex.place("B", BUY, 10000, 10)
     save_events(ex.events, tmp_path / "events.csv")
     assert load_events(tmp_path / "events.csv") == ex.events
+
+
+def test_imbalance_empty_buyers_only_and_mixed():
+    ex = Exchange()
+    assert ex.imbalance() == 0.0
+
+    ex.place("A", BUY, 9990, 30)
+    assert ex.imbalance() == 1.0
+
+    ex.place("B", SELL, 10010, 10)
+    assert ex.imbalance() == 0.5
+
+
+def test_imbalance_ignores_named_trader():
+    ex = Exchange()
+    ex.place("A", BUY, 9990, 30)
+    ex.place("B", SELL, 10010, 10)
+    assert ex.imbalance(ignore="A") == -1.0
+
+
+def test_imbalance_excludes_orders_farther_than_100_paise_from_mid():
+    ex = Exchange()
+    ex.place("A", BUY, 9990, 10)
+    ex.place("B", SELL, 10010, 10)
+    ex.place("far", BUY, 9890, 100)
+    assert ex.imbalance() == 0.0
+
+
+def test_depth_orders_best_price_first_and_joins_same_price():
+    ex = Exchange()
+    ex.place("A", BUY, 9980, 4)
+    ex.place("B", BUY, 9990, 5)
+    ex.place("C", BUY, 9980, 6)
+    ex.place("D", SELL, 10020, 3)
+    ex.place("E", SELL, 10010, 5)
+    ex.place("F", SELL, 10020, 7)
+
+    assert ex.depth(BUY) == [(9990, 5), (9980, 10)]
+    assert ex.depth(SELL) == [(10010, 5), (10020, 10)]

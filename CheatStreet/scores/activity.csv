@@ -1,1 +1,8 @@
 pr,title,username,name,issue,level,good_first_issue,points,status,closed_at,url
+43,[CheatStreet] Test order book imbalance and depth,gogobi-projects,edward jun,9,easy,yes,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/43
+44,[CheatStreet] Refuse prices that aren't a multiple of 10 paise,gogobi-projects,edward jun,1,easy,yes,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/44
+45,[CheatStreet] Clear errors from run.py evaluate,gogobi-projects,edward jun,15,easy,,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/45
+46,[CheatStreet] Let the demo save its event log,gogobi-projects,edward jun,6,easy,yes,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/46
+47,[CheatStreet] Choose the detector from the command line,gogobi-projects,edward jun,16,easy,,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/47
+48,[CheatStreet] Download a finished game as CSV,gogobi-projects,edward jun,12,easy,,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/48
+49,[CheatStreet] Filter the high scores by detector,gogobi-projects,edward jun,13,easy,,0,closed without merging,2027-01-02,https://github.com/gdg-oc-igdtuw/AI-ML-2/pull/49
